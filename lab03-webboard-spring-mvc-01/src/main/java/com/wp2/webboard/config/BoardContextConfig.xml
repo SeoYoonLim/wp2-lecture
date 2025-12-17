@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:p="http://www.springframework.org/schema/p"
+    xmlns:c="http://www.springframework.org/schema/c"
+    xmlns:context="http://www.springframework.org/schema/context"
+    xmlns:aop="http://www.springframework.org/schema/aop"
+    xmlns:util="http://www.springframework.org/schema/util"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd
+        http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd">
+
+	<context:property-placeholder location="classpath:com/wp2/webboard/config/app.properties"/>
+
+    <!-- bean definitions here -->
+    <context:component-scan base-package="com.wp2.webboard.board, com.wp2.webboard.aop" />
+    
+    <util:map id="handlerMap">
+    	<entry key="listArticles" value-ref="listArticlesController" />
+    	<entry key="viewArticle" value-ref="viewArticleController" />
+    	<entry key="articleForm" value-ref="articleFormController" />
+    	<entry key="addArticle" value-ref="addArticleController" />
+    	<entry key="modifyArticle" value-ref="modifyArticleController" />
+    	<entry key="removeArticle" value-ref="removeArticleController" />
+    	<entry key="replyForm" value-ref="replyFormController" />
+    	<entry key="addReply" value-ref="addReplyController" />
+    </util:map>
+    
+    <!--  AOP Config -->
+<!-- 
+    <aop:config>
+
+    	<aop:pointcut expression="execution(* com.wp2.webboard.board.service.BoardService+.*(..))" id="allPointcut" />
+    	<aop:pointcut expression="execution(* com.wp2.webboard.board.service.BoardService+.get*(..))" id="getPointcut" />
+
+    	<aop:aspect ref="logAdvice">
+    		<aop:before method="beforeLog" pointcut-ref="allPointcut" />
+    		<aop:after-returning method="afterReturningLog" pointcut-ref="allPointcut" />
+    		<aop:after-throwing method="afterThrowingLog" pointcut-ref="allPointcut" />
+    		<aop:after method="afterLog" pointcut-ref="allPointcut" />
+    		<aop:around method="aroundLog" pointcut-ref="allPointcut" />
+    	</aop:aspect>
+
+    	<aop:aspect ref="logAdviceWithParams">
+    		<aop:before method="beforeLog" pointcut-ref="allPointcut" />
+    		<aop:after-returning method="afterReturningLog" returning="returnValue" pointcut-ref="allPointcut" />
+    		<aop:after-throwing method="afterThrowingLog" throwing="ex" pointcut-ref="allPointcut" />
+    		<aop:after method="afterLog" pointcut-ref="allPointcut" />
+    		<aop:around method="aroundLog" pointcut-ref="allPointcut" />
+    	</aop:aspect>
+
+    </aop:config>
+ -->    	
+  	
+  	<aop:aspectj-autoproxy></aop:aspectj-autoproxy>
+  	
+</beans>

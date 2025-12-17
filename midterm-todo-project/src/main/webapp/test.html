@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Todo 애플리케이션 테스트</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 10px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .status {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎉 Todo 애플리케이션이 실행되었습니다!</h1>
+        <p>Tomcat 서버가 정상적으로 작동하고 있습니다.</p>
+        
+        <div class="status">
+            <strong>✅ 서버 상태:</strong> 정상 작동<br>
+            <strong>📅 시간:</strong> <script>document.write(new Date().toLocaleString());</script>
+        </div>
+        
+        <a href="todo/list" class="btn">📝 할 일 목록 보기</a>
+        <a href="todo/create" class="btn">➕ 새 할 일 만들기</a>
+    </div>
+</body>
+</html>
+
+
+
+

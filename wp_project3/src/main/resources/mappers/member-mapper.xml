@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wp2.webboard.member.mapper.MemberMapper">
+
+	<!-- Result Map for MemberDO -->
+	<resultMap id="memberResultMap" type="member">
+		<id property="id" column="ID"/>
+		<result property="pwd" column="PWD"/>
+		<result property="name" column="NAME"/>
+		<result property="email" column="EMAIL"/>
+		<result property="joinDate" column="JOINDATE"/>
+	</resultMap>
+	
+	<!-- List all members -->
+	<select id="listMember" resultMap="memberResultMap">
+		SELECT * FROM T_MEMBER ORDER BY JOINDATE DESC
+	</select>
+	
+	<!-- Get a single member by ID -->
+	<select id="getMember" parameterType="member" resultMap="memberResultMap">
+		SELECT * FROM T_MEMBER WHERE ID = #{id}
+	</select>
+	
+	<!-- Insert a new member -->
+	<insert id="insertMember" parameterType="member">
+		INSERT INTO T_MEMBER(ID, PWD, NAME, EMAIL)
+		VALUES(#{id}, #{pwd}, #{name}, #{email})
+	</insert>
+	
+	<!-- Update an existing member -->
+	<update id="updateMember" parameterType="member">
+		UPDATE T_MEMBER
+		SET PWD = #{pwd}, NAME = #{name}, EMAIL = #{email}
+		WHERE ID = #{id}
+	</update>
+	
+	<!-- Delete a member -->
+	<delete id="deleteMember" parameterType="member">
+		DELETE FROM T_MEMBER WHERE ID = #{id}
+	</delete>
+
+</mapper>
+

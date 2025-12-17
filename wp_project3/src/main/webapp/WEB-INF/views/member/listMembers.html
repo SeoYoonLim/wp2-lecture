@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>회원 정보 목록</title>
+<style>
+	.cls1 {
+		font-size: 40px;
+		text-align: center;
+	}
+	.cls2 {
+		font-size: 20px;
+		text-align: center;
+	}
+</style>
+</head>
+<body>
+	<p class="cls1">회원 정보</p>
+	<table align="center" border="1" width="80%">
+		<thead>
+			<tr align="center" bgcolor="lightgreen">
+				<td width="5%"><b>아이디</b></td>
+				<td width="5%"><b>비밀번호</b></td>
+				<td width="5%"><b>이름</b></td>
+				<td width="5%"><b>이메일</b></td>
+				<td width="5%"><b>가입일</b></td>
+				<td width="5%"><b>관리 기능</b></td>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- 회원 목록이 비어있을 경우 -->
+			<tr align="center" th:if="${#lists.isEmpty(memberList)}">
+				<td colspan="6">등록된 회원이 없습니다.</td>
+			</tr>
+			<!-- 회원 목록이 있을 경우 -->
+			<tr align="center" th:each="mem : ${memberList}" th:unless="${#lists.isEmpty(memberList)}">
+				<td th:text="${mem.id}"></td>
+				<td th:text="${mem.pwd}"></td>
+				<td th:text="${mem.name}"></td>
+				<td th:text="${mem.email}"></td>
+				<td th:text="${#dates.format(mem.joinDate, 'yyyy-MM-dd HH:mm:ss')}"></td>
+				<td>
+					<input type="button" value="수정" th:onclick="'location.href=\'' + @{/member/update_form(id=${mem.id})} + '\';'" />
+					<input type="button" value="삭제" th:onclick="'location.href=\'' + @{/member/delete(id=${mem.id})} + '\';'" />
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<div>
+		<a th:href="@{/member/join}"><p class="cls2">회원 가입하기</p></a>
+	</div>
+</body>
+</html>
+

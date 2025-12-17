@@ -1,0 +1,117 @@
+package com.wp2.webboard.board.controller;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+import com.wp2.webboard.member.service.MemberDO;
+
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+/**
+ * Servlet implementation class BoardController
+ */
+@WebServlet("/board/*")
+@MultipartConfig(
+    fileSizeThreshold = 1024 * 1024, 	// 메모리에 저장되는 임시 파일 크기(1MB)
+    maxFileSize = 1024 * 1024 * 50,  	// 업로드 파일 최대 크기(50MB)
+    maxRequestSize = 1024 * 1024 * 100 	// 요청 전체 크기(100MB)
+)
+public class BoardController2 extends HttpServlet {
+	private static final long serialVersionUID = 1L;
+		
+	private ApplicationContext boardContext;
+	private HandlerMapping handlerMapping;
+	private ViewResolver viewResolver;
+       
+    /**
+     * @see HttpServlet#HttpServlet()
+     */
+    public BoardController2() {
+        super();
+        // TODO Auto-generated constructor stub
+    }
+
+    @Override
+	public void init() throws ServletException {
+		super.init();
+		
+		boardContext = new ClassPathXmlApplicationContext(
+				"com/wp2/webboard/config/BoardContextConfig.xml");
+		
+		handlerMapping = boardContext.getBean(com.wp2.webboard.board.controller.HandlerMapping.class);
+		viewResolver = boardContext.getBean(com.wp2.webboard.board.controller.ViewResolver.class);
+	}
+
+	/**
+	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// step #1. get request parameters
+		request.setCharacterEncoding("UTF-8");
+
+		boolean isLogged = false;
+		MemberDO member = null;
+		String action = null;
+		String viewName = null;
+		
+		HttpSession session = request.getSession(false);
+		if (session != null && (member = (MemberDO)session.getAttribute("member")) != null) {
+			request.setAttribute("member", member);
+			isLogged = true;
+		}
+		
+		// step #2. data processing
+		if (!isLogged) {
+			request.setAttribute("alertMessage", "로그인이 하지 않았습니다. 먼저 로그인을 하세요.");
+			request.setAttribute("redirectionUrl", request.getContextPath()+ "/member/login");
+			viewName = "alertAndRedirect";
+		}
+		else {
+			action = request.getPathInfo().substring(1);
+			System.out.println("action: " + action);
+			if (action == null) action = "listArticles";
+			
+			Controller controller = handlerMapping.getController(action);
+			
+			viewName = controller.handleRequest(request, response);		
+		}
+		
+		// step #3. output processing results
+		if (viewName != null) {
+			if (viewName.startsWith("redirect:")) {
+				int start = viewName.indexOf(":")+1;
+				response.sendRedirect(viewName.substring(start));
+			}
+			else {				
+				RequestDispatcher view = request.getRequestDispatcher(
+						viewResolver.resolve(viewName));
+				view.forward(request, response);
+			}
+		}
+		else {
+			response.setContentType("text/html;charset=UTF-8");
+			
+			PrintWriter out = response.getWriter();
+			out.println("지원하지 않는 Action: " + action);
+		}
+	}
+
+	/**
+	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+	 */
+	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		// TODO Auto-generated method stub
+		doGet(request, response);
+	}
+
+}

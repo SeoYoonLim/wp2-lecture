@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>회원 정보 목록</title>
+<style>
+	.cls1 {
+		font-size: 40px;
+		text-align: center;
+	}
+	.cls2 {
+		font-size: 20px;
+		text-align: center;
+	}
+</style>
+</head>
+<body>
+	<p class="cls1">회원 정보</p>
+	<table align="center" border="1" width="80%">
+		<thead>
+			<tr align="center" bgcolor="lightgreen">
+				<td width="5%"><b>아이디</b></td>
+				<td width="5%"><b>비밀번호</b></td>
+				<td width="5%"><b>이름</b></td>
+				<td width="5%"><b>이메일</b></td>
+				<td width="5%"><b>가입일</b></td>
+				<td width="5%"><b>관리 기능</b></td>
+			</tr>
+		</thead>
+		<tbody>
+			<tr align="center" th:if="${#lists.isEmpty(memberList)}">
+				<td colspan=5>등록된 회원이 없습니다.</td>
+			</tr>
+			<tr align="center" th:unless="${#lists.isEmpty(memberList)}"
+			    th:each="mem : ${memberList}">
+				<td>[[${mem.id}]]</td>
+				<td>[[${mem.pwd}]]</td>
+				<td>[[${mem.name}]]</td>
+				<td>[[${mem.email}]]</td>
+				<td>[[${#temporals.format(mem.joinDate.toLocalDate(), 'yyyy-MM-dd hh:mm:ss')}]]</td>
+				<td>
+<!--
+  					<input type="button" value="수정" th:onclick="'manageMember(\'update_form\',' + ${mem.id} + ')'" />
+ -->
+  					<input type="button" value="수정" th:onclick="'location.href=\'' + @{update_form(id=${mem.id})} + '\';'" />
+ 					<input type="button" value="삭제" th:onclick="'location.href=\'' + @{delete(id=${mem.id})} + '\';'" />
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<div>
+		<a th:href="@{/member/join}"><p class="cls2">회원 가입하기</p></a>
+	</div>
+</body>
+</html>

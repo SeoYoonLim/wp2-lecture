@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>게시글 목록</title>
+<style>
+	.cls1 {
+		font-size: 40px;
+		text-align: center;
+	}
+	.cls2 {
+		font-size: 25px;
+		text-align: center;
+	}
+	.cls3 {
+		font-size: 15px;
+		text-align: center;
+	}
+	.no_deco {
+		text-decoration: none;
+	}
+	.sel_page {
+		color: red;
+		text-decoration: none;
+	}
+</style>
+</head>
+<body>
+	<p class="cls1">게시글 목록</p>
+
+	<!-- 검색 폼 -->
+	<form th:action="@{listArticles}" method="get" style="text-align: center; margin-bottom: 10px;">
+		<select name="searchType">
+			<option value="" th:selected="${searchType == null or searchType == ''}">-- 전체 --</option>
+			<option value="title" th:selected="${searchType == 'title'}">제목</option>
+			<option value="content" th:selected="${searchType == 'content'}">내용</option>
+			<option value="writer" th:selected="${searchType == 'writer'}">작성자</option>
+		</select>
+		<input type="text" name="keyword" th:value="${keyword}" placeholder="검색어를 입력하세요" />
+		<button type="submit">검색</button>
+	</form>
+
+	<table align="center" border="1" width="80%">
+		<thead>
+			<tr height="10" align="center" bgcolor="lightgreen">
+				<td>글번호</td>
+				<td>작성자</td>
+				<td>제목</td>
+				<td>작성일</td>
+			</tr>
+		</thead>
+		<tbody>
+			<tr align="center" th:if="${#lists.isEmpty(articlePageMap.articleList)}">
+				<td colspan=4>등록된 게시글이 없습니다.</td>
+			</tr>
+			<tr align="center" th:unless="${#lists.isEmpty(articlePageMap.articleList)}"
+				th:each="article, articleStat : ${articlePageMap.articleList}">
+				<td width="5%">[[${articleStat.count}]]</td>
+				<td width="10%">[[${article.id}]]</td>
+				<td width="25%" align="left" th:if="${article.level > 1}">
+					<span style="padding-left: 20px;" th:each="i:${#numbers.sequence(1,article.level-1)}"></span>
+					<span style="font-size: 12px">[답변]</span>
+					<a class="cls3" th:href="@{viewArticle(articleNO=${article.articleNO})}">
+						[[${article.title}]]
+					</a>
+				</td>
+				<td width="25%" align="left" th:unless="${article.level > 1}">
+					<a class="cls3" th:href="@{viewArticle(articleNO=${article.articleNO})}">
+						[[${article.title}]]
+					</a>
+				</td>
+				<td width="10%" th:text="${article.writeDate != null ? #dates.format(article.writeDate, 'yyyy-MM-dd HH:mm:ss') : ''}"></td>
+			</tr>
+		</tbody>
+	</table>
+	<div class="cls3" th:if="${articlePageMap.totalArticles > 0}">
+		<th:block th:if="${articlePageMap.section < totalSections}"
+				  th:with="endPage=${articlePageMap.section * pagesPerSection}, startPage=${endPage - (pagesPerSection - 1)}">
+			<a th:if="${startPage != 1}" 
+			   class="no_deco" 
+			   th:href="@{listArticles(section=${articlePageMap.section-1}, page=${1})}">
+			   prev</a>&nbsp;
+			<a th:each="page : ${#numbers.sequence(startPage,endPage)}"
+			   th:class="${T(java.lang.Math).floorMod(page,pagesPerSection) == articlePageMap.page} ? 'sel_page' : 'no_deco'" 
+			   th:href="@{listArticles(section=${articlePageMap.section}, page=${page%10}, searchType=${searchType}, keyword=${keyword})}">
+			   [[${page}]]</a>&nbsp;
+			<a class="no_deco" th:href="@{listArticles(section=${articlePageMap.section+1}, page=${1})}">next</a>&nbsp;
+		</th:block>
+		<th:block th:if="${articlePageMap.section == totalSections}"
+				  th:with="startPage=${(articlePageMap.section-1) * pagesPerSection + 1}, endPage=${totalPages}">
+			<a th:if="${startPage != 1}" 
+			   class="no_deco" 
+			   th:href="@{listArticles(section=${articlePageMap.section-1}, page=${1}, searchType=${searchType}, keyword=${keyword})}">
+			   prev</a>&nbsp;
+			<a th:each="page : ${#numbers.sequence(startPage,endPage)}"
+			   th:class="${T(java.lang.Math).floorMod(page,pagesPerSection) == articlePageMap.page} ? 'sel_page' : 'no_deco'" 
+			   th:href="@{listArticles(section=${articlePageMap.section}, page=${page%10}, searchType=${searchType}, keyword=${keyword})}">
+			   [[${page}]]</a>&nbsp;
+		</th:block>
+	</div>
+	<div>
+		<p class="cls2"><a th:href="@{articleForm}">글 쓰기</a></p>
+	</div>	
+</body>
+</html>

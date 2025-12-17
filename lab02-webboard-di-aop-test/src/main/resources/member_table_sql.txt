@@ -1,0 +1,17 @@
+create table t_member(
+  id varchar2(10) primary key,
+  pwd varchar2(20),
+  name varchar2(50),
+  email varchar2(50),
+  joinDate timestamp default CURRENT_TIMESTAMP
+)
+
+show columns from t_member;
+
+insert into t_member(id, pwd, name, email) values('hong', '1234', '홍길동', 'hong@gamil.com');
+
+insert into t_member(id, pwd, name, email) values('lee', '1234', '이수신', 'lee@test.com');
+
+insert into t_member(id, pwd, name, email) values('kim', '1234', '김유신', 'kim@jweb.com');
+
+  

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Hello!</title>
+</head>
+<body>
+	<h1>Spring Security Test</h1>
+	<p>Hello, Spring Security!</p>
+	<br><br>
+	<div>
+		<form id="logoutForm" th:action="@{/logout}" method="POST" style="display:none;">
+		    <!-- CSRF 토큰을 받을 input 필드 -->
+				<!-- 
+		    <input type="hidden" name="_csrf" value="YOUR_CSRF_TOKEN">
+				 -->
+		</form>
+		<a href="#" id="logoutLink">로그아웃</a>
+	</div>	
+	<script>
+	    document.getElementById('logoutLink').addEventListener('click', function(e) {
+	        e.preventDefault(); // 기본 링크 동작 방지
+	        document.getElementById('logoutForm').submit(); // 폼 제출
+	    });
+	</script>	
+</body>
+</html>

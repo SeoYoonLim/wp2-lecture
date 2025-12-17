@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>게시글 상세보기</title>
+<style>
+	.cls1 {
+		font-size: 40px;
+		text-align: center;
+	}
+	.cls2 {
+		font-size: 20px;
+		text-align: center;
+	}
+	.cls3 {
+		text-decoration: none;
+	}
+	.hidden {
+		display: none;
+	}
+</style>
+<script th:inline="javascript">
+	function modify_article(obj) {
+		obj.action = [[@{/board/modifyArticle}]];
+		obj.submit();
+	}
+
+	function remove_article(url, articleNO) {
+		var form = document.createElement("form");
+		form.setAttribute("method", "POST");
+		form.setAttribute("action", url);
+		
+		var articleNOInput = document.createElement("input");
+		articleNOInput.setAttribute("type", "hidden");
+		articleNOInput.setAttribute("name", "articleNO");
+		articleNOInput.setAttribute("value", articleNO);
+		
+		form.appendChild(articleNOInput);
+		document.body.appendChild(form);
+		
+		form.submit();
+	}
+	
+	function get_reply_form(url, parentNO) {
+		var form = document.createElement("form");
+		form.setAttribute("method", "POST");
+		form.setAttribute("action", url);
+		
+		var parentNOInput = document.createElement("input");
+		parentNOInput.setAttribute("type", "hidden");
+		parentNOInput.setAttribute("name", "parentNO");
+		parentNOInput.setAttribute("value", parentNO);
+		
+		form.appendChild(parentNOInput);
+		document.body.appendChild(form);
+		
+		form.submit();
+	}
+	
+	function backToList(obj) {
+		obj.action = [[@{/board/listArticles}]];
+		obj.submit();
+	}
+	
+	function enable_modify_mode() {
+		document.getElementById("i_title").disabled = false;
+		document.getElementById("i_content").disabled = false;
+		document.getElementById("i_imageFileName").disabled = false;
+		document.getElementById("view_btns").classList.add('hidden');
+		document.getElementById("modify_btns").classList.remove('hidden');
+	}
+</script>
+</head>
+<body>
+	<p class="cls1">글 상세보기</p>
+	<form name="formModify" method="POST" enctype="multipart/form-data">
+	<input type="hidden" name="articleNO" th:value="${article.articleNO}" />
+	<input type="hidden" name="originalFileName" th:value="${article.imageFileName}"/>
+	<table border="0" align="center" width="50%">
+		<tr>
+			<td width="20%" align="center" bgcolor="#FF9933">글번호</td>
+			<td><input type="text" name="articleNO" th:value="${article.articleNO}" disabled /></td>
+		</tr>
+		<tr>
+			<td width="20%" align="center" bgcolor="#FF9933">작성자 ID</td>
+			<td><input type="text" name="id" th:value="${article.id}" disabled /></td>
+		</tr>
+		<tr>
+			<td width="20%" align="center" bgcolor="#FF9933">제목</td>
+			<td><input type="text" name="title" th:value="${article.title}" id="i_title" disabled /></td>
+		</tr>
+		<tr>
+			<td width="20%" align="center" bgcolor="#FF9933">내용</td>
+			<td><textarea name="content" rows="20" cols="60" id="i_content" disabled>[[${article.content}]]</textarea></td>
+		</tr>
+		<tr>
+			<td width="20%" align="center" bgcolor="#FF9933" rowspan="2">첨부 이미지</td>
+			<td th:if="${#strings.isEmpty(article.imageFileName)}">
+				<span style="padding-left: 30px;">첨부 이미지가 없음</span>
+			</td>
+			<td th:unless="${#strings.isEmpty(article.imageFileName)}">
+				<img th:src="@{/download(contextPath=${contextPath}, imageFileName=${article.imageFileName}, articleNO=${article.articleNO})}" 
+					id="preview" width="200" height="200" />
+			</td>
+		</tr>
+		<tr>
+		    <td>
+		       <input type="file" name="imageFileName" id="i_imageFileName" disabled onchange="readURL(this);" />
+		    </td>
+    	</tr>
+		<tr>
+			<td width="20%" align="center" bgcolor="#FF9933">작성일</td>
+			<td><input type="text" name="writeDate" th:value="${article.writeDate}" disabled /></td>
+		</tr>
+		<tr id="modify_btns" class="hidden">
+			<td colspan="2" style="padding-left:200px; padding-top: 20px;">
+				<input type="button" value="수정하기" onclick="modify_article(formModify)"/>
+				<input type="button" value="취소" onclick="backToList(this.form)" />
+			</td>
+		</tr>			
+		<tr id="view_btns" >
+			<td colspan="2" style="padding-left:200px; padding-top: 20px;">
+				<input type="button" value="수정하기" onclick="enable_modify_mode()" />
+				<input type="button" value="삭제하기" 
+					th:onclick="remove_article([[@{/board/removeArticle}]], [[${article.articleNO}]])" />
+				<input type="button" value="답글쓰기"
+ 					th:onclick="get_reply_form([[@{/board/replyForm}]], [[${article.articleNO}]])" />
+				<input type="button" value="목록보기" onclick="backToList(this.form)" />
+			</td>
+		</tr>			
+	</table>
+	</form>	
+</body>
+</html>

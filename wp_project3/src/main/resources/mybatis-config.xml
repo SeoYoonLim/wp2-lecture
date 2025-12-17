@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration
+  PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+  <!-- property setting -->
+  <properties resource="com/wp2/webboard/config/app.properties">
+  
+  </properties>
+  <!-- type aliases -->
+  <typeAliases>
+  	<typeAlias type="com.wp2.webboard.board.service.BoardPagingParams" alias="boardPagingParams" />
+  	<typeAlias type="com.wp2.webboard.board.service.ArticleDO" alias="article" />
+	<typeAlias type="com.wp2.webboard.member.service.MemberDAO" alias="member" />
+  </typeAliases>
+  
+  <!-- environment setting -->
+  <!-- Spring IoC Container 설정을 따른다. -->
+<!-- 
+  <environments default="development">
+    <environment id="development">
+      <transactionManager type="JDBC"/>
+      <dataSource type="POOLED">
+        <property name="driver" value="${db.driverClassName}"/>
+        <property name="url" value="${db.url}"/>
+        <property name="username" value="${db.username}"/>
+        <property name="password" value="${db.password}"/>
+      </dataSource>
+    </environment>
+  </environments>
+ -->  
+  
+  <!-- mapper setting -->
+  <mappers>
+    <mapper resource="mappers/board-mapper.xml"/>
+    <!-- member-mapper.xml은 주석 처리 (Annotation 방식과 충돌 방지) -->
+    <!-- <mapper resource="mappers/member-mapper.xml"/> -->
+  </mappers>
+</configuration>

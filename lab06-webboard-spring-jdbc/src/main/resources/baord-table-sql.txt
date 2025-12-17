@@ -1,0 +1,97 @@
+create table t_board(
+  articleNO integer primary key,
+  parentNO integer default 0,
+  title varchar2(500) not null,
+  content varchar2(4000),
+  imageFileName varchar2(100),
+  writeDate date default CURRENT_TIMESTAMP,
+  id varchar2(10),
+  FOREIGN KEY (id) REFERENCES t_member(id)
+);
+
+insert into t_board(articleNO, parentNO, title, content, imageFileName, id)
+  values(1, 0, '테스트글입니다.', '테스트글입니다.', null, 'hong');
+
+insert into t_board(articleNO, parentNO, title, content, imageFileName, id)
+  values(2, 0, '안녕하세요.', '상품 후기입니다.', null, 'hong');
+
+insert into t_board(articleNO, parentNO, title, content, imageFileName, id)
+  values(3, 2, '답변입니다.', '상품 후기에 대한 답변입니다.', null, 'hong');
+
+insert into t_board(articleNO, parentNO, title, content, imageFileName, id)
+  values(5, 3, '테스트글입니다.', '상품이 좋습니다.', null, 'lee');
+
+insert into t_board(articleNO, parentNO, title, content, imageFileName, id)
+  values(4, 0, '김유신입니다.', '김유신 테스트글입니다.', null, 'kim');
+
+insert into t_board(articleNO, parentNO, title, content, imageFileName, id)
+  values(6, 2, '상품 후기.', '이순신씨의 상품 후기를 올립니다.', null, 'lee');
+
+
+
+with recursive Hierarchy (articleNO, parentNO, title, content, imageFileName, writeDate, id, level, sort_path) as (
+  select t.*, 1 as level, CAST(LPAD(t.articleNO, 10, '0') AS VARCHAR(200)) AS sort_path
+  from t_board t where t.parentNO = 0
+
+  UNION ALL
+
+  select t.*, h.level + 1 as level, CAST(CONCAT(h.sort_path, '-', LPAD(t.articleNO, 10, '0')) AS VARCHAR(200)) as sort_path
+  from t_board t
+  inner join Hierarchy h on t.parentNO = h.articleNo
+)
+select articleNO, parentNO, title, content, imageFileName, writeDate, id, level from Hierarchy
+order by sort_path;
+
+
+
+CREATE TABLE board (
+    id INT PRIMARY KEY,
+    parent_id INT,
+    title VARCHAR(200),
+    content VARCHAR(1000),
+    writer VARCHAR(50),
+    reg_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO board (id, parent_id, title, content, writer) VALUES
+(1, NULL, '첫 번째 글', '첫 번째 글 내용', '홍길동'),
+(2, NULL, '두 번째 글', '두 번째 글 내용', '이몽룡'),
+(3, 1, '첫 번째 글의 첫 번째 답글', '답글 내용1', '성춘향'),
+(4, 1, '첫 번째 글의 두 번째 답글', '답글 내용2', '변학도'),
+(5, 3, '답글의 답글', '대댓글 내용', '홍길동'),
+(6, 2, '두 번째 글의 첫 번째 답글', '답글 내용3', '성춘향');
+
+
+WITH RECURSIVE board_hierarchy(id, parent_id, title, writer, reg_date, level, sort_path) AS (
+    -- 1) 최상위 글 (루트)
+    SELECT
+        id,
+        parent_id,
+        title,
+        writer,
+        reg_date,
+        1 AS level,
+        CAST(LPAD(id, 10, '0') AS VARCHAR(200)) AS sort_path, -- 경로 생성
+        CAST(title AS VARCHAR(500)) AS full_title
+    FROM board
+    WHERE parent_id IS NULL
+
+    UNION ALL
+
+    -- 2) 자식 글 연결
+    SELECT
+        b.id,
+        b.parent_id,
+        b.title,
+        b.writer,
+        b.reg_date,
+        bh.level + 1,
+        CAST(CONCAT(bh.sort_path, '-', LPAD(b.id, 10, '0')) AS VARCHAR(200)),
+        CAST(CONCAT(REPEAT('    ', bh.level), '└ ', b.title) AS VARCHAR(500))
+    FROM board b
+    INNER JOIN board_hierarchy bh ON b.parent_id = bh.id
+)
+SELECT id, parent_id, level, full_title AS title, writer, reg_date
+FROM board_hierarchy
+ORDER BY sort_path;
+

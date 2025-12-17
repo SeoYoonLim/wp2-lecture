@@ -1,0 +1,16 @@
+-- Todo table creation SQL
+CREATE TABLE IF NOT EXISTS todo (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    item VARCHAR(100) NOT NULL,
+    description VARCHAR(1500),
+    status BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Insert sample data
+INSERT INTO todo (item, description, status) VALUES 
+('Complete Spring MVC Assignment', 'Implement a simple todo web application using Spring WebMVC and Spring JDBC', FALSE),
+('Study for Midterm Exam', 'Review Spring framework concepts and web development patterns', FALSE),
+('Prepare Presentation', 'Create slides for the final project presentation', TRUE);
+

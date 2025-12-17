@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="BoardMapper">
+<select id="selectArticles" parameterType="boardPagingParameter" resultType="article">
+		WITH RECURSIVE Hierarchy (articleNO, parentNO, title, content, imageFileName, writeDate, id, level, sort_path) AS (
+			SELECT t.*, 1 AS level, t.articleNO AS sort_path
+		    FROM t_board t WHERE t.parentNO = 0
+		    UNION ALL
+		    SELECT t.*, h.level + 1 AS level, (h.sort_path - 0.1) AS sort_path
+			FROM t_board t
+			INNER JOIN Hierarchy h ON t.parentNO = h.articleNO 
+		)
+		SELECT articleNO, parentNO, title, content, imageFileName, writeDate, id, level 
+		FROM Hierarchy
+	    ORDER BY sort_path DESC
+		LIMIT #{limit} OFFSET #{offset}
+	</select>
+	<select id="selectArticle" parameterType="article" resultType="article">
+		SELECT * from t_board WHERE articleNO = #{articleNO}
+	</select>
+	<select id="selectArticleHierarchy" parameterType="article" resultType="int">
+		WITH RECURSIVE Hierarchy (articleNO, parentNO, level) AS (
+			SELECT t.articleNO, t.parentNO, 1 AS level
+			FROM t_board t WHERE t.articleNO = #{articleNO}
+			UNION ALL
+			SELECT t.articleNO, t.parentNO, h.level + 1 AS level
+			FROM t_board t
+			INNER JOIN Hierarchy h ON t.parentNO = h.articleNO
+		)
+		SELECT articleNO FROM Hierarchy
+		ORDER BY articleNO
+	</select>
+	
+	<select id="getNewArtcleNO" resultType="int">
+		SELECT MAX(articleNO) FROM t_board
+	</select>
+	
+	<select id="getTotalArticles" resultType="int">
+		SELECT COUNT(articleNO) FROM t_board
+	</select>
+
+	<insert id="insertArticle" parameterType="ArticleDO">
+		INSERT INTO t_board(articleNO, parentNO, title, content, imageFileName, id)
+		VALUES(#{articleNO}, #{parentNO}, #{title}, #{content}, #{imageFileName}, #{id})
+	</insert>
+	
+	<update id="updateArticleWithImage" parameterType="ArticleDO">
+		UPDATE t_board SET title=#{title}, content=#{content}, imageFileName=#{imageFileName} WHERE articleNO=#{articleNO}
+	</update>
+	
+	<update id="updateArticle" parameterType="ArticleDO">
+		UPDATE t_board SET title=#{title}, content=#{content} WHERE articleNO=#{articleNO}
+	</update>
+	
+	<delete id="deleteArticle" parameterType="ArticleDO">
+		DELETE FROM t_board WHERE articleNO=#{ArticleDO}
+	</delete>
+	
+	<delete id="deleteArticleHierarchy" parameterType="ArticleDO">
+		DELETE FROM t_board WHERE articleNO IN (
+			WITH RECURSIVE Hierarchy (articleNO, parentNO, level) AS (
+				SELECT t.articleNO, t.parentNO, 1 AS level
+				FROM t_board t WHERE t.articleNO = #{articleNO}
+				UNION ALL
+				SELECT t.articleNO, t.parentNO, h.level + 1 AS level
+				FROM t_board t
+				INNER JOIN Hierarchy h ON t.parentNO = h.articleNO
+			)
+			SELECT articleNO FROM Hierarchy
+			ORDER BY articleNO 
+		)
+	</delete>
+</mapper>

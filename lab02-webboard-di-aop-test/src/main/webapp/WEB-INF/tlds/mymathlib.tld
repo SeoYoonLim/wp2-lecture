@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<javaee:taglib version="2.1" xmlns:javaee="http://java.sun.com/xml/ns/javaee" xmlns:xml="http://www.w3.org/XML/1998/namespace" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-jsptaglibrary_2_1.xsd ">
+  <javaee:tlib-version>0.1</javaee:tlib-version>
+  <javaee:short-name>my_math_library</javaee:short-name>
+  <javaee:uri>http://com.wp2.webboard/mymathlib</javaee:uri>
+  <javaee:function>
+  	<javaee:description>floorDiv function</javaee:description>
+  	<javaee:name>floorDiv</javaee:name>
+  	<javaee:function-class>java.lang.Math</javaee:function-class>
+  	<javaee:function-signature>
+  		long floorDiv(long, long)
+  	</javaee:function-signature>  	
+  </javaee:function>
+  <javaee:function>
+  	<javaee:description>floorMod function</javaee:description>
+  	<javaee:name>floorMod</javaee:name>
+  	<javaee:function-class>java.lang.Math</javaee:function-class>
+  	<javaee:function-signature>
+  		long floorMod(long, long)
+  	</javaee:function-signature>  	
+  </javaee:function>
+</javaee:taglib>
