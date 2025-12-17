@@ -39,13 +39,12 @@ JPA(Java Persistence API)를 사용하여 데이터베이스 테이블과 매핑
 
 ### 사용 예시
 ```java
-User admin = User.builder()
-    .username("admin")
-    .password(passwordEncoder.encode("admin123"))
-    .name("관리자")
-    .email("admin@school.edu")
-    .role(UserRole.ADMIN)
-    .build();
+User admin = new User();
+admin.setUsername("admin");
+admin.setPassword(passwordEncoder.encode("admin123"));
+admin.setName("관리자");
+admin.setEmail("admin@school.edu");
+admin.setRole(UserRole.ADMIN);
 ```
 
 ---
@@ -74,7 +73,8 @@ User admin = User.builder()
   - 각 학생은 하나의 User 계정과 연결
 - **One-to-Many**: Grade 엔티티와 양방향 관계
   - 한 학생은 여러 개의 성적을 가질 수 있음
-  - `cascade = CascadeType.ALL, orphanRemoval = true` 설정으로 학생 삭제 시 성적도 함께 삭제
+  - `cascade = {CascadeType.PERSIST, CascadeType.MERGE}` 설정으로 학생 저장/수정 시 성적도 함께 처리
+  - 개별 성적 삭제는 명시적으로 처리 (cascade delete 방지)
 
 ### 데이터베이스 매핑
 - 테이블명: `students`
@@ -84,12 +84,11 @@ User admin = User.builder()
 
 ### 사용 예시
 ```java
-Student student = Student.builder()
-    .studentNumber("2024001")
-    .name("홍길동")
-    .email("student1@school.edu")
-    .user(user)
-    .build();
+Student student = new Student();
+student.setStudentNumber("2024001");
+student.setName("홍길동");
+student.setEmail("student1@school.edu");
+student.setUser(user);
 ```
 
 ---
@@ -114,7 +113,8 @@ Student student = Student.builder()
 ### 관계
 - **One-to-Many**: Grade 엔티티와 양방향 관계
   - 한 과목은 여러 학생의 성적을 가질 수 있음
-  - `cascade = CascadeType.ALL, orphanRemoval = true` 설정으로 과목 삭제 시 성적도 함께 삭제
+  - `cascade = {CascadeType.PERSIST, CascadeType.MERGE}` 설정으로 과목 저장/수정 시 성적도 함께 처리
+  - 개별 성적 삭제는 명시적으로 처리 (cascade delete 방지)
 
 ### 데이터베이스 매핑
 - 테이블명: `courses`
@@ -123,10 +123,9 @@ Student student = Student.builder()
 
 ### 사용 예시
 ```java
-Course kor = Course.builder()
-    .courseCode("KOR")
-    .courseName("국어")
-    .build();
+Course kor = new Course();
+kor.setCourseCode("KOR");
+kor.setCourseName("국어");
 ```
 
 ---
@@ -170,11 +169,10 @@ Course kor = Course.builder()
 
 ### 사용 예시
 ```java
-Grade grade = Grade.builder()
-    .student(student)
-    .course(course)
-    .score(95)
-    .build();
+Grade grade = new Grade();
+grade.setStudent(student);
+grade.setCourse(course);
+grade.setScore(95);
 ```
 
 ---
@@ -271,8 +269,9 @@ User (1) <-----> (1) Student
    - `grades.course_id` -> `courses.course_id`
 
 3. **Cascade 설정**
-   - Student 삭제 시 관련 Grade 자동 삭제
-   - Course 삭제 시 관련 Grade 자동 삭제
+   - Student 저장/수정 시 관련 Grade도 함께 저장/수정 (PERSIST, MERGE)
+   - Course 저장/수정 시 관련 Grade도 함께 저장/수정 (PERSIST, MERGE)
+   - 개별 성적 삭제는 명시적으로 처리하여 데이터 무결성 보장
 
 ---
 
@@ -298,4 +297,5 @@ User (1) <-----> (1) Student
 4. **안전한 관계 설정**: Cascade와 Foreign Key를 통한 데이터 무결성 보장
 
 이러한 설계를 통해 안정적이고 확장 가능한 성적관리 시스템을 구현할 수 있습니다.
+
 

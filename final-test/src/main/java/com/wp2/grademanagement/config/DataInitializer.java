@@ -395,7 +395,146 @@ public class DataInitializer implements CommandLineRunner {
 		student10.setUser(student10User);
 		student10 = studentRepository.save(student10);
 		// 성적 없음
-		
+
+		// --- 추가 더미 데이터 (페이지네이션 테스트용) ---
+		// 11 ~ 15번 학생: 이름만 다르고, 다양한 점수 분포
+
+		// 11번: 상위권
+		User student11User = new User();
+		student11User.setUsername("student11");
+		student11User.setPassword(passwordEncoder.encode("student123"));
+		student11User.setName("이서준");
+		student11User.setEmail("student11@school.edu");
+		student11User.setRole(UserRole.STUDENT);
+		student11User = userRepository.save(student11User);
+
+		Student student11 = new Student();
+		student11.setStudentNumber("2024011");
+		student11.setName("이서준");
+		student11.setEmail("student11@school.edu");
+		student11.setUser(student11User);
+		student11 = studentRepository.save(student11);
+
+		Grade grade11_1 = new Grade();
+		grade11_1.setStudent(student11);
+		grade11_1.setCourse(kor);
+		grade11_1.setScore(93);
+		gradeRepository.save(grade11_1);
+
+		Grade grade11_2 = new Grade();
+		grade11_2.setStudent(student11);
+		grade11_2.setCourse(eng);
+		grade11_2.setScore(89);
+		gradeRepository.save(grade11_2);
+
+		Grade grade11_3 = new Grade();
+		grade11_3.setStudent(student11);
+		grade11_3.setCourse(math);
+		grade11_3.setScore(96);
+		gradeRepository.save(grade11_3);
+
+		// 12번: 중간 성적
+		User student12User = new User();
+		student12User.setUsername("student12");
+		student12User.setPassword(passwordEncoder.encode("student123"));
+		student12User.setName("박지훈");
+		student12User.setEmail("student12@school.edu");
+		student12User.setRole(UserRole.STUDENT);
+		student12User = userRepository.save(student12User);
+
+		Student student12 = new Student();
+		student12.setStudentNumber("2024012");
+		student12.setName("박지훈");
+		student12.setEmail("student12@school.edu");
+		student12.setUser(student12User);
+		student12 = studentRepository.save(student12);
+
+		Grade grade12_1 = new Grade();
+		grade12_1.setStudent(student12);
+		grade12_1.setCourse(kor);
+		grade12_1.setScore(81);
+		gradeRepository.save(grade12_1);
+
+		Grade grade12_2 = new Grade();
+		grade12_2.setStudent(student12);
+		grade12_2.setCourse(eng);
+		grade12_2.setScore(79);
+		gradeRepository.save(grade12_2);
+
+		Grade grade12_3 = new Grade();
+		grade12_3.setStudent(student12);
+		grade12_3.setCourse(math);
+		grade12_3.setScore(84);
+		gradeRepository.save(grade12_3);
+
+		// 13번: 일부 과목만 있는 학생
+		User student13User = new User();
+		student13User.setUsername("student13");
+		student13User.setPassword(passwordEncoder.encode("student123"));
+		student13User.setName("김나연");
+		student13User.setEmail("student13@school.edu");
+		student13User.setRole(UserRole.STUDENT);
+		student13User = userRepository.save(student13User);
+
+		Student student13 = new Student();
+		student13.setStudentNumber("2024013");
+		student13.setName("김나연");
+		student13.setEmail("student13@school.edu");
+		student13.setUser(student13User);
+		student13 = studentRepository.save(student13);
+
+		Grade grade13_1 = new Grade();
+		grade13_1.setStudent(student13);
+		grade13_1.setCourse(kor);
+		grade13_1.setScore(88);
+		gradeRepository.save(grade13_1);
+		// 영어/수학 없음
+
+		// 14번: 낮은 성적
+		User student14User = new User();
+		student14User.setUsername("student14");
+		student14User.setPassword(passwordEncoder.encode("student123"));
+		student14User.setName("조민재");
+		student14User.setEmail("student14@school.edu");
+		student14User.setRole(UserRole.STUDENT);
+		student14User = userRepository.save(student14User);
+
+		Student student14 = new Student();
+		student14.setStudentNumber("2024014");
+		student14.setName("조민재");
+		student14.setEmail("student14@school.edu");
+		student14.setUser(student14User);
+		student14 = studentRepository.save(student14);
+
+		Grade grade14_1 = new Grade();
+		grade14_1.setStudent(student14);
+		grade14_1.setCourse(eng);
+		grade14_1.setScore(55);
+		gradeRepository.save(grade14_1);
+
+		Grade grade14_2 = new Grade();
+		grade14_2.setStudent(student14);
+		grade14_2.setCourse(math);
+		grade14_2.setScore(49);
+		gradeRepository.save(grade14_2);
+
+		// 15번: 성적 전혀 없는 학생
+		User student15User = new User();
+		student15User.setUsername("student15");
+		student15User.setPassword(passwordEncoder.encode("student123"));
+		student15User.setName("신유진");
+		student15User.setEmail("student15@school.edu");
+		student15User.setRole(UserRole.STUDENT);
+		student15User = userRepository.save(student15User);
+
+		Student student15 = new Student();
+		student15.setStudentNumber("2024015");
+		student15.setName("신유진");
+		student15.setEmail("student15@school.edu");
+		student15.setUser(student15User);
+		student15 = studentRepository.save(student15);
+		// 성적 없음
+
 		log.info("테스트 데이터 초기화 완료!");
 	}
 }
